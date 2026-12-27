@@ -1,0 +1,21 @@
+{
+  "name": "local-file-transfer",
+  "private": true,
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"cargo run\" \"pnpm --filter @local-transfer/web dev\"",
+    "build": "pnpm run build:web && cargo build --release",
+    "build:web": "pnpm --filter @local-transfer/web build",
+    "start": "pnpm run build && ./target/release/local-transfer",
+    "types": "cargo test --lib export_bindings",
+    "test": "cargo test && pnpm --filter @local-transfer/web test",
+    "lint": "cargo fmt --check && cargo clippy --all-targets -- -D warnings && pnpm --filter @local-transfer/web lint",
+    "check": "pnpm run lint && pnpm run test && pnpm run build:web"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

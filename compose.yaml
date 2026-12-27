@@ -1,0 +1,28 @@
+name: local-file-transfer
+
+services:
+  app:
+    build: .
+    image: local-file-transfer
+    restart: unless-stopped
+    ports:
+      - "${LFT_PUBLISHED_PORT:-8787}:8787"
+    environment:
+      LFT_PUBLIC_URL: ${LFT_PUBLIC_URL:-http://localhost:${LFT_PUBLISHED_PORT:-8787}}
+      # No value: taken from the environment or .env only when defined.
+      LFT_PIN:
+      LFT_RETENTION_DAYS:
+      LFT_MAX_FILE_SIZE_MIB:
+    volumes:
+      # Everything received lives here; `docker compose down -v` deletes it.
+      - received:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 512m
+    logging:
+      options: { max-size: 1m, max-file: "2" }
+
+volumes:
+  received:
