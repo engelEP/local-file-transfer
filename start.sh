@@ -36,6 +36,7 @@ if [ "$#" -gt 1 ]; then
 fi
 
 name=local-file-transfer
+image=local-file-transfer
 default_port=8787
 docker_wait_seconds=60
 powershell=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
@@ -76,7 +77,17 @@ if [ -z "$port" ] && [ -f .env ]; then
 fi
 port=${port:-$default_port}
 
-docker compose build
+# Docker checks the base images online even when nothing changed, so without
+# Internet the build fails. The last image still works.
+if ! docker compose build; then
+    if ! docker image inspect "$image" >/dev/null 2>&1; then
+        echo "The build failed and there is no previous image. The first build needs Internet." >&2
+        exit 1
+    fi
+    echo >&2
+    echo "WARNING: the build failed. Running the last image, without your latest code changes." >&2
+    echo "This is expected without Internet. Otherwise, check the error above." >&2
+fi
 
 # Remove a previous container, whether from this script or from "up -d".
 docker rm -f "$name" >/dev/null 2>&1 || true
