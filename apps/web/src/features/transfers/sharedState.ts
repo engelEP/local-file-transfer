@@ -1,3 +1,4 @@
+import type { Device } from '../../types/generated/Device'
 import type { ServerEvent } from '../../types/generated/ServerEvent'
 import type { SharedFile } from '../../types/generated/SharedFile'
 import type { Transfer } from '../../types/generated/Transfer'
@@ -6,14 +7,17 @@ import type { Transfer } from '../../types/generated/Transfer'
 export interface SharedState {
   files: readonly SharedFile[]
   transfers: readonly Transfer[]
+  devices: readonly Device[]
 }
 
-export const EMPTY_SHARED_STATE: SharedState = { files: [], transfers: [] }
+export const EMPTY_SHARED_STATE: SharedState = { files: [], transfers: [], devices: [] }
 
 export function applyServerEvent(state: SharedState, event: ServerEvent): SharedState {
   switch (event.type) {
     case 'snapshot':
-      return { files: event.files, transfers: event.transfers }
+      return { files: event.files, transfers: event.transfers, devices: event.devices }
+    case 'devicesChanged':
+      return { ...state, devices: event.devices }
     case 'transferUpdated':
       return { ...state, transfers: upsert(state.transfers, event.transfer) }
     case 'fileAdded':

@@ -37,14 +37,19 @@ describe('applyServerEvent', () => {
   it('removes only the deleted file', () => {
     const [kept, removed] = ['kept', 'removed'].map((id) => ({ id, name: id, sizeBytes: 1, sender: DEVICE }))
     if (!kept || !removed) throw new Error('missing fixtures')
-    const state = { files: [kept, removed], transfers: [] }
+    const state = { files: [kept, removed], transfers: [], devices: [] }
     expect(applyServerEvent(state, { type: 'fileRemoved', fileId: 'removed' }).files).toEqual([kept])
+  })
+
+  it('replaces the device list and keeps the rest', () => {
+    const state = { ...EMPTY_SHARED_STATE, transfers: [createTransfer('a', { state: 'active' })] }
+    expect(applyServerEvent(state, { type: 'devicesChanged', devices: [DEVICE] })).toEqual({ ...state, devices: [DEVICE] })
   })
 
   it('replaces everything with a snapshot', () => {
     const file = { id: 'f', name: 'f.txt', sizeBytes: 1, sender: DEVICE }
-    const state = { files: [file], transfers: [createTransfer('a', { state: 'active' })] }
-    expect(applyServerEvent(state, { type: 'snapshot', files: [], transfers: [] })).toEqual(EMPTY_SHARED_STATE)
+    const state = { files: [file], transfers: [createTransfer('a', { state: 'active' })], devices: [DEVICE] }
+    expect(applyServerEvent(state, { type: 'snapshot', files: [], transfers: [], devices: [] })).toEqual(EMPTY_SHARED_STATE)
   })
 })
 

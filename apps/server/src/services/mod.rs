@@ -6,6 +6,7 @@ pub mod auth;
 pub mod events;
 pub mod files;
 mod ledger;
+pub mod presence;
 pub mod storage;
 pub mod transfers;
 

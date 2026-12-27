@@ -58,7 +58,7 @@ pub async fn login(
 ) -> Result<(CookieJar, Json<SessionInfo>), ApiError> {
     let Json(request) = payload?;
     let (token, device) = state.auth.login(&request.pin, &request.device_name, peer.ip())?;
-    tracing::info!(device = ?device.name, ip = %peer.ip(), "Device connected");
+    tracing::info!(device = ?device.name, ip = %peer.ip(), "Device authorized");
     // No `Secure`: the application is served over HTTP (docs/adr/0004-security-model.md).
     let cookie = Cookie::build((SESSION_COOKIE, token))
         .path("/")
