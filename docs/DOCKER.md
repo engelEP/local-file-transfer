@@ -20,6 +20,12 @@ To leave it in the background, restarting on its own, use `docker compose up -d 
 
 The PIN changes at each start unless you define `LFT_PIN` in a `.env` file. That file also accepts `LFT_PUBLISHED_PORT`, `LFT_RETENTION_DAYS` and `LFT_MAX_FILE_SIZE_MIB`.
 
+## Without Internet
+
+Transfers only need the router, not an Internet connection. Building does need it, so when the build fails `start.sh` shows a warning and runs the last image. Do not delete the image (`--rmi local`) before going offline: it could not be created again.
+
+Android may leave a Wi-Fi without Internet and switch to mobile data. Choose to stay connected, or turn mobile data off.
+
 ## Cleanup
 
 | I want to | Command |

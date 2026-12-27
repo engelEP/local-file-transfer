@@ -7,7 +7,7 @@ use std::{
 
 use bytes::Bytes;
 use futures_util::{Stream, StreamExt};
-use tokio::{fs::File, sync::broadcast, time::timeout};
+use tokio::{fs::File, time::timeout};
 use tokio_util::io::ReaderStream;
 use uuid::Uuid;
 
@@ -19,8 +19,11 @@ use super::{
 };
 use crate::{
     domain::{
-        device::Device, event::ServerEvent, file_name::SafeFileName, shared_file::SharedFile,
-        transfer::Direction,
+        device::Device,
+        event::ServerEvent,
+        file_name::SafeFileName,
+        shared_file::SharedFile,
+        transfer::{Direction, Transfer},
     },
     error::AppError,
 };
@@ -66,8 +69,7 @@ pub struct FileService {
 }
 
 impl FileService {
-    pub fn new(storage: Storage, policy: FilePolicy) -> Self {
-        let events = EventBus::default();
+    pub fn new(storage: Storage, policy: FilePolicy, events: EventBus) -> Self {
         let catalog = storage
             .received()
             .into_iter()
@@ -95,18 +97,15 @@ impl FileService {
         self.policy
     }
 
-    pub fn subscribe(&self) -> broadcast::Receiver<ServerEvent> {
-        self.events.subscribe()
+    pub fn files(&self) -> Vec<SharedFile> {
+        lock(&self.catalog)
+            .iter()
+            .map(|entry| entry.file.clone())
+            .collect()
     }
 
-    pub fn snapshot(&self) -> ServerEvent {
-        ServerEvent::Snapshot {
-            files: lock(&self.catalog)
-                .iter()
-                .map(|entry| entry.file.clone())
-                .collect(),
-            transfers: self.transfers.list(),
-        }
+    pub fn transfers(&self) -> Vec<Transfer> {
+        self.transfers.list()
     }
 
     pub async fn upload<S, E>(&self, request: UploadRequest, content: S) -> Result<SharedFile, AppError>

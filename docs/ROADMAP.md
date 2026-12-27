@@ -9,11 +9,11 @@
 - Cleanup of interrupted transfers.
 - Manual deletion with confirmation, and automatic deletion by age.
 - Isolated execution with Docker.
+- List of connected devices.
 
 ## Phase 2: daily experience
 
 - QR code in the terminal and in the desktop interface.
-- Panel of connected devices (the session already has an identity and a name).
 - Retrying an upload.
 - Warning when closing the tab with uploads in progress.
 - Validation on several Android models.

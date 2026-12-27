@@ -26,6 +26,10 @@ export const MESSAGES = {
     limit: (size: string) => `Up to ${size} per file`,
     foldersIgnored: 'Folders cannot be sent. Compress them into a ZIP file.',
   },
+  devices: {
+    title: 'Connected devices',
+    titleWithCount: (count: number) => `Connected devices (${count})`,
+  },
   files: {
     title: 'Available files',
     empty: 'Files sent from any device will appear here.',

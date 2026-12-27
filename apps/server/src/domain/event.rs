@@ -1,7 +1,7 @@
 use serde::Serialize;
 use uuid::Uuid;
 
-use super::{shared_file::SharedFile, transfer::Transfer};
+use super::{device::Device, shared_file::SharedFile, transfer::Transfer};
 
 /// Messages the server emits in real time.
 #[derive(Debug, Clone, Serialize)]
@@ -12,6 +12,11 @@ pub enum ServerEvent {
     Snapshot {
         files: Vec<SharedFile>,
         transfers: Vec<Transfer>,
+        devices: Vec<Device>,
+    },
+    /// The full list of connected devices.
+    DevicesChanged {
+        devices: Vec<Device>,
     },
     TransferUpdated {
         transfer: Transfer,

@@ -13,7 +13,7 @@ use local_transfer_server::{
     http::{AppState, router},
     net,
     services::{
-        auth::{AuthService, generate_pin},
+        auth::generate_pin,
         files::{FilePolicy, FileService},
         storage::Storage,
     },
@@ -54,10 +54,7 @@ async fn main() -> anyhow::Result<()> {
         max_file_size_bytes: config.max_file_size_bytes(),
         retention_days: config.retention_days(),
     };
-    let state = AppState {
-        auth: Arc::new(AuthService::new(pin)),
-        files: Arc::new(FileService::new(storage, policy)),
-    };
+    let state = AppState::new(pin, storage, policy);
     tokio::spawn(delete_expired_periodically(Arc::clone(&state.files)));
     let service = router(state).into_make_service_with_connect_info::<SocketAddr>();
 

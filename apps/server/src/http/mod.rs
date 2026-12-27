@@ -8,7 +8,16 @@ use axum::{
     routing::{delete, get, post},
 };
 
-use crate::services::{auth::AuthService, files::FileService};
+use crate::{
+    domain::event::ServerEvent,
+    services::{
+        auth::AuthService,
+        events::EventBus,
+        files::{FilePolicy, FileService},
+        presence::PresenceService,
+        storage::Storage,
+    },
+};
 
 mod assets;
 mod error;
@@ -19,6 +28,29 @@ mod security;
 pub struct AppState {
     pub auth: Arc<AuthService>,
     pub files: Arc<FileService>,
+    pub presence: PresenceService,
+    pub events: EventBus,
+}
+
+impl AppState {
+    /// Builds the services, all of them publishing to the same event bus.
+    pub fn new(pin: String, storage: Storage, policy: FilePolicy) -> Self {
+        let events = EventBus::default();
+        Self {
+            auth: Arc::new(AuthService::new(pin)),
+            files: Arc::new(FileService::new(storage, policy, events.clone())),
+            presence: PresenceService::new(events.clone()),
+            events,
+        }
+    }
+
+    fn snapshot(&self) -> ServerEvent {
+        ServerEvent::Snapshot {
+            files: self.files.files(),
+            transfers: self.files.transfers(),
+            devices: self.presence.list(),
+        }
+    }
 }
 
 pub fn router(state: AppState) -> Router {

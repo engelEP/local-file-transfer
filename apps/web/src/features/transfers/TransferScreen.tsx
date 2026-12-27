@@ -1,5 +1,6 @@
 import { MESSAGES } from '../../config/messages'
 import type { SessionInfo } from '../../types/generated/SessionInfo'
+import { DeviceList } from '../devices/DeviceList'
 import { FileList } from '../files/FileList'
 import { DropZone } from './DropZone'
 import { TransferList } from './TransferList'
@@ -13,7 +14,7 @@ interface Props {
 }
 
 export function TransferScreen({ session, onConnectionClosed }: Props) {
-  const { files, transfers, isOnline } = useSharedState(onConnectionClosed)
+  const { files, transfers, devices, isOnline } = useSharedState(onConnectionClosed)
   const { queue, uploads } = useUploads()
   const { device, limits } = session
 
@@ -45,6 +46,9 @@ export function TransferScreen({ session, onConnectionClosed }: Props) {
             queue.remove(id)
           }}
         />
+        <div className="lg:col-span-2">
+          <DeviceList devices={devices} ownDeviceId={device.id} isOnline={isOnline} />
+        </div>
       </main>
     </div>
   )

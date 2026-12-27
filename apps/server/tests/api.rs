@@ -2,16 +2,12 @@
 
 #![allow(clippy::unwrap_used)]
 
-use std::{fs, net::SocketAddr, sync::Arc, time::Duration};
+use std::{fs, net::SocketAddr, time::Duration};
 
 use futures_util::{StreamExt, stream};
 use local_transfer_server::{
     http::{AppState, router},
-    services::{
-        auth::AuthService,
-        files::{FilePolicy, FileService},
-        storage::Storage,
-    },
+    services::{files::FilePolicy, storage::Storage},
 };
 use reqwest::{Client, Response, StatusCode, header};
 use serde_json::{Value, json};
@@ -40,16 +36,11 @@ impl TestServer {
 
     async fn start_in(directory: TempDir) -> Self {
         let storage = Storage::open(directory.path().to_owned()).unwrap();
-        let state = AppState {
-            auth: Arc::new(AuthService::new(PIN.to_owned())),
-            files: Arc::new(FileService::new(
-                storage,
-                FilePolicy {
-                    max_file_size_bytes: MAX_FILE_SIZE,
-                    retention_days: Some(7),
-                },
-            )),
+        let policy = FilePolicy {
+            max_file_size_bytes: MAX_FILE_SIZE,
+            retention_days: Some(7),
         };
+        let state = AppState::new(PIN.to_owned(), storage, policy);
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base_url = format!("http://{}", listener.local_addr().unwrap());
         let service = router(state).into_make_service_with_connect_info::<SocketAddr>();
@@ -378,4 +369,55 @@ async fn keeps_sharing_received_files_after_a_restart() {
         restarted.download(&files[0]).await.bytes().await.unwrap(),
         "hello"
     );
+}
+
+#[tokio::test]
+async fn lists_devices_while_they_are_connected() {
+    let server = TestServer::start_authorized().await;
+    let tablet = Client::builder().cookie_store(true).build().unwrap();
+    let login = json!({ "pin": PIN, "deviceName": "Tablet" });
+    tablet
+        .post(server.url("/api/session"))
+        .json(&login)
+        .send()
+        .await
+        .unwrap();
+
+    let mut events = server
+        .client
+        .get(server.url("/api/events"))
+        .send()
+        .await
+        .unwrap()
+        .bytes_stream();
+    let tablet_events = tablet.get(server.url("/api/events")).send().await.unwrap();
+    wait_for_devices(&mut events, &["Pixel", "Tablet"]).await;
+    drop(tablet_events);
+    wait_for_devices(&mut events, &["Pixel"]).await;
+}
+
+async fn wait_for_devices<S>(events: &mut S, expected: &[&str])
+where
+    S: futures_util::Stream<Item = reqwest::Result<bytes::Bytes>> + Unpin,
+{
+    let expected: Vec<Value> = expected.iter().map(|name| json!(name)).collect();
+    let search = async {
+        while let Some(chunk) = events.next().await {
+            let chunk = chunk.unwrap();
+            for message in std::str::from_utf8(&chunk).unwrap().split_terminator("\n\n") {
+                let event = parse_event(message);
+                let devices = event["devices"].as_array().cloned().unwrap_or_default();
+                if event["type"] == "devicesChanged"
+                    && devices
+                        .iter()
+                        .map(|device| device["name"].clone())
+                        .eq(expected.iter().cloned())
+                {
+                    return;
+                }
+            }
+        }
+        panic!("the stream ended");
+    };
+    timeout(WAIT_LIMIT, search).await.unwrap();
 }

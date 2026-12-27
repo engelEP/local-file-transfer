@@ -84,7 +84,7 @@ Dependency rules:
 │       ├── services/        # HTTP, SSE and upload queue
 │       ├── lib/             # pure functions
 │       ├── components/ui/   # generic visual components
-│       └── features/        # session, transfers, files
+│       └── features/        # session, devices, transfers, files
 └── docs/
 ```
 
@@ -100,6 +100,7 @@ Do not create `packages/*` or additional crates until a second real consumer exi
 | `services/ledger` | Remembering what was received, even after a restart, and deleting expired files | Delete files it does not list |
 | `services/transfers` | Progress, speed and history | Touch the disk |
 | `services/files` | Orchestrating upload, download and deletion; catalog | Build HTTP responses |
+| `services/presence` | Which devices are connected | Know about SSE or cookies |
 | `services/events` | Broadcasting events | Know about SSE |
 | `http` | Translating HTTP to service calls and back | Contain business rules |
 | `web/services` | All communication with the backend | Import React |
