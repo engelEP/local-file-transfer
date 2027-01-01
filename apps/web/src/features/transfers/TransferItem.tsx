@@ -24,7 +24,7 @@ export function TransferItem({ row, ownDeviceId, onRemove }: Props) {
             row.canCancel && <RemoveButton label={MESSAGES.transfers.cancel(fileName)} onClick={() => { onRemove(row.id) }} />
           }
         >
-          <p className="truncate text-sm text-muted">{describeOrigin(row.transfer, ownDeviceId)}</p>
+          <p className="wrap-anywhere text-sm text-muted">{describeOrigin(row.transfer, ownDeviceId)}</p>
           <TransferProgress transfer={row.transfer} />
         </ItemLayout>
       )
@@ -96,7 +96,7 @@ function ItemLayout({ fileName, action, children }: ItemLayoutProps) {
   return (
     <li className="flex items-center gap-2 py-3 pr-3 pl-5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium" title={fileName}>
+        <p className="wrap-anywhere font-medium" title={fileName}>
           {fileName}
         </p>
         {children}

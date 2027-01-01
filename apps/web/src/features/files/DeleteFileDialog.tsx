@@ -20,7 +20,7 @@ export function DeleteFileDialog({ fileName, isDeleting, errorCode, onConfirm, o
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
-      <p className="font-medium break-words text-ink">{fileName}</p>
+      <p className="font-medium wrap-anywhere text-ink">{fileName}</p>
       <p className="mt-2">{MESSAGES.deleteFile.warning}</p>
       {errorCode && (
         <p role="alert" className="mt-3 text-sm text-danger">

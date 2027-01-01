@@ -23,7 +23,7 @@ export function DeviceList({ devices, ownDeviceId, isOnline }: Props) {
         {devices.map((device) => (
           <li key={device.id} className="flex items-center gap-3 px-5 py-3">
             <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden />
-            <span className="truncate font-medium" title={device.name}>
+            <span className="wrap-anywhere font-medium" title={device.name}>
               {device.name}
             </span>
             {device.id === ownDeviceId && <span className="shrink-0 text-sm text-muted">{MESSAGES.thisDevice}</span>}
