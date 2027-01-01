@@ -55,10 +55,10 @@ function FileItem({ file, isOwn, onDelete }: FileItemProps) {
   return (
     <li className="flex items-center gap-1 py-3 pr-3 pl-5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium" title={file.name}>
+        <p className="wrap-anywhere font-medium" title={file.name}>
           {file.name}
         </p>
-        <p className="truncate text-sm text-muted">
+        <p className="wrap-anywhere text-sm text-muted">
           {formatBytes(file.sizeBytes)} · {MESSAGES.files.sentBy(isOwn ? MESSAGES.thisDevice : file.sender.name)}
         </p>
       </div>
